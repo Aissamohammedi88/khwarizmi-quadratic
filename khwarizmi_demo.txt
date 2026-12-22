@@ -1,0 +1,123 @@
+==============================================================
+ KHWARIZMI 2.0 — démonstration et preuve chiffrée
+ Compilation : gfortran -std=f2018 -O2 -o khwarizmi khwarizmi.f90
+==============================================================
+
+$ ./khwarizmi 1 10 0 0 0 39
+=== Équation reçue ===
+  1.0000000000000000 x² + 10.0000000000000000 x + 0.0000000000000000  =  0.0000000000000000 x² + 0.0000000000000000 x + 39.0000000000000000
+
+=== [1] Al-Jabr (restauration) ===
+  rien à restaurer : aucun terme négatif sur un membre.
+  1.0000000000000000 x² + 10.0000000000000000 x + 0.0000000000000000  =  0.0000000000000000 x² + 0.0000000000000000 x + 39.0000000000000000
+
+=== [2] Al-Muqabala (mise en balance) ===
+  rien à balancer : aucun terme commun aux deux membres.
+  1.0000000000000000 x² + 10.0000000000000000 x + 0.0000000000000000  =  0.0000000000000000 x² + 0.0000000000000000 x + 39.0000000000000000
+  forme canonique d'Al-Khwarizmi : 4) carrés + racines = nombre
+  1.0000000000000000 x² +10.0000000000000000 x  =  39.0000000000000000
+
+=== [3] Méthode d'Al-Khwarizmi : compléter le carré ===
+  on divise par le nombre de carrés -> x² + 10.0000000000000000 x + -39.0000000000000000 = 0
+  moitié des racines = 5.0000000000000000 ; son carré = 25.0000000000000000
+  (x + 5.0000000000000000)² = 64.0000000000000000
+  x = 3.0000000000000000   ou   x = -13.0000000000000000
+
+=== [4] Moteur 2.0 : double-double ≈ 32 chiffres ===
+  discriminant D = B² − 4AC = 256.00000000000000000000000000000000
+  Viète-Citardauq : q = −(B + sgn(B)·√D)/2 ; x1 = q/A ; x2 = C/q
+  (la petite racine vient d'une DIVISION : aucune soustraction catastrophique)
+  x1 = -13.00000000000000000000000000000000
+  x2 = 3.00000000000000000000000000000000
+  polissage Newton : résidu déjà < 2⁻¹⁰⁰, rien à corriger
+  vérif x = -13.0000000000000000 : résidu relatif   0.00E+00  ✓ 
+  vérif x = 3.0000000000000000 : résidu relatif   0.00E+00  ✓ 
+  secours quadruple (113 bits) : racines confirmées à 34.00 chiffres ✓ 
+  ancienne formule naïve (double) : x1 = -13.0000000000000000 ; x2 = 3.0000000000000000  → pire racine : 34.00 chiffres ✓     
+
+$ ./khwarizmi 1 -1e8 0.125 0 0 0   (piège d'annihilation)
+=== Équation reçue ===
+  1.0000000000000000 x² + -1.000000000000000E+008 x + 0.1250000000000000  =  0.0000000000000000 x² + 0.0000000000000000 x + 0.0000000000000000
+
+=== [1] Al-Jabr (restauration) ===
+  - racines négatives à gauche : on les restaure à droite (+1.000000000000000E+008 x)
+  1.0000000000000000 x² + 0.0000000000000000 x + 0.1250000000000000  =  0.0000000000000000 x² + 1.000000000000000E+008 x + 0.0000000000000000
+
+=== [2] Al-Muqabala (mise en balance) ===
+  rien à balancer : aucun terme commun aux deux membres.
+  1.0000000000000000 x² + 0.0000000000000000 x + 0.1250000000000000  =  0.0000000000000000 x² + 1.000000000000000E+008 x + 0.0000000000000000
+  forme canonique d'Al-Khwarizmi : 5) carrés + nombre = racines
+  1.0000000000000000 x² +0.1250000000000000  =  1.000000000000000E+008 x
+
+=== [3] Méthode d'Al-Khwarizmi : compléter le carré ===
+  on divise par le nombre de carrés -> x² + -1.000000000000000E+008 x + 0.1250000000000000 = 0
+  moitié des racines = -5.000000000000000E+007 ; son carré = 2.500000000000000E+015
+  (x + -5.000000000000000E+007)² = 2.500000000000000E+015
+  x = 1.000000000000000E+008   ou   x = 1.250000000000000E-009
+
+=== [4] Moteur 2.0 : double-double ≈ 32 chiffres ===
+  discriminant D = B² − 4AC = 9.99999999999999950000000000000000E+015
+  Viète-Citardauq : q = −(B + sgn(B)·√D)/2 ; x1 = q/A ; x2 = C/q
+  (la petite racine vient d'une DIVISION : aucune soustraction catastrophique)
+  x1 = 1.25000000000000001562500000000000E-009
+  x2 = 99999999.99999999874999999999999997384680
+  polissage Newton : 1 itération(s) en double-double
+  vérif x = 1.250000000000000E-009 : résidu relatif   3.85E-34  ✓ 
+  vérif x = 1.000000000000000E+008 : résidu relatif   1.05E-34  ✓ 
+  secours quadruple (113 bits) : racines confirmées à 33.54 chiffres ✓ 
+  ancienne formule naïve (double) : x1 = 0.0000000000000000 ; x2 = 1.000000000000000E+008  → pire racine : 0.00 chiffres ✗     
+
+$ ./khwarizmi 1 1 1 0 0 0   (racines complexes)
+=== Équation reçue ===
+  1.0000000000000000 x² + 1.0000000000000000 x + 1.0000000000000000  =  0.0000000000000000 x² + 0.0000000000000000 x + 0.0000000000000000
+
+=== [1] Al-Jabr (restauration) ===
+  rien à restaurer : aucun terme négatif sur un membre.
+  1.0000000000000000 x² + 1.0000000000000000 x + 1.0000000000000000  =  0.0000000000000000 x² + 0.0000000000000000 x + 0.0000000000000000
+
+=== [2] Al-Muqabala (mise en balance) ===
+  rien à balancer : aucun terme commun aux deux membres.
+  1.0000000000000000 x² + 1.0000000000000000 x + 1.0000000000000000  =  0.0000000000000000 x² + 0.0000000000000000 x + 0.0000000000000000
+  forme canonique : impossible : tous les termes positifs d'un seul membre
+  1.0000000000000000 x² +1.0000000000000000 x +1.0000000000000000  =  0
+
+=== [3] Méthode d'Al-Khwarizmi : compléter le carré ===
+  on divise par le nombre de carrés -> x² + 1.0000000000000000 x + 1.0000000000000000 = 0
+  moitié des racines = 0.5000000000000000 ; son carré = 0.2500000000000000
+  (x + 0.5000000000000000)² = -0.7500000000000000   → négatif : pas de racine réelle
+  les deux racines sont complexes : voir le moteur [4].
+
+=== [4] Moteur 2.0 : double-double ≈ 32 chiffres ===
+  discriminant D = B² − 4AC = -3.00000000000000000000000000000000  < 0
+  racines complexes conjuguées :
+  x = -0.50000000000000000000000000000000 ± 0.86602540378443864676372317075294·i
+  vérif (quad) : |A·z² + B·z + C| relatif = 1.16E-33  ✓ 
+  secours quadruple : parties re/im confirmées à 33.05 chiffres ✓ 
+  ancienne formule naïve : Δ < 0 → sqrt(Δ) = NaN, elle ne sait pas en parler.
+
+$ ./khwarizmi --tests
+=== Batterie de tests : la preuve chiffrée ===
+  8 équations piégées ; racines de référence calculées en quadruple
+  (113 bits, polies par 20 itérations de Newton) puis triées.
+  Pour chaque méthode : chiffres décimaux CORRECTS de la pire racine
+  (0.00 = échec, NaN ou racine fausse ; naïf = formule scolaire v1.0).
+
+  cas (pire racine, chiffres corrects)        |  naïf  | stable  |   dd   |  quad  
+  --------------------------------------------+------------------------------------
+  1) annihilation : 1e8 et 1.25e-9            |   0.00 |  16.90 |  33.54 |  34.00
+  2) annihilation : 1e10 et 5e-11             |   0.00 |  16.44 |  32.61 |  34.00
+  3) presque tangente : 1 et 1+2^-30          |   9.33 |   9.33 |  34.00 |  34.00
+  4) annihilation : 1e12 et 1e-12             |   0.00 |  16.70 |  34.00 |  34.00
+  5) quasi-debordement : b=-1e154             |   0.00 |  17.01 |  33.24 |  34.00
+  6) racine double : (x-7)^2                  |  34.00 |  34.00 |  34.00 |  34.00
+  7) complexes : x^2+x+1=0                    |   0.00 |   0.00 |  33.05 |  34.00
+  8) carres negatifs : -2x^2-4x+30=0          |  34.00 |  34.00 |  34.00 |  34.00
+  --------------------------------------------+------------------------------------
+  MOYENNE (8 cas)                             |   9.67 |  18.05 |  33.56 |  34.00
+
+  VERDICT : le nouveau moteur (dd) conserve en moyenne 33.56 chiffres corrects,
+  soit +23.89 chiffres par rapport à la formule naïve de la v1.0,
+  et  +15.51 chiffres par rapport à la version stable en double.
+  Aucun cas perdu : le moteur dd égale ou dépasse partout ; le
+  moteur quadruple (113 bits) reconfirme chaque racine à chaque exécution.
+Note: The following floating-point exceptions are signalling: IEEE_INVALID_FLAG IEEE_UNDERFLOW_FLAG IEEE_DENORMAL
