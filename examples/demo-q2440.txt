@@ -1,0 +1,25 @@
+gfortran -std=f2018 -O2 -o khwarizmi_q khwarizmi_q2440.f90
+./khwarizmi_q 1 10 0 0 0 39
+=== Équation reçue (Q24.40, zéro FPU) ===
+  1.000000000000 x² + 10.000000000000 x + 0.000000000000  =  0.000000000000 x² + 0.000000000000 x + 39.000000000000
+
+=== [1] Al-Jabr (restauration) ===
+  1.000000000000 x² + 10.000000000000 x + 0.000000000000  =  0.000000000000 x² + 0.000000000000 x + 39.000000000000
+
+=== [2] Al-Muqabala (mise en balance) ===
+  1.000000000000 x² + 10.000000000000 x + 0.000000000000  =  0.000000000000 x² + 0.000000000000 x + 39.000000000000
+  forme canonique d'Al-Khwarizmi : 4) carrés + racines = nombre
+
+=== [3] Méthode d'Al-Khwarizmi : compléter le carré (entiers) ===
+  on divise par le nombre de carrés -> x² + 10.000000000000 x - 39.000000000000 = 0
+  moitié des racines = 5.000000000000 ; son carré = 25.000000000000
+  (x + 5.000000000000)² = 64.000000000000
+  racine entière de 64.000000000000 = 8.000000000000
+  x = 3.000000000000   ou   x = -13.000000000000
+
+=== [4] Méthode améliorée (stable, discriminant exact, vérifiée) ===
+  discriminant exact B² - 4AC = 256.000000000000 (aucun arrondi)
+  D est un carré parfait en Q24.40 : racines exactes
+  x1 = -13.000000000000   x2 = 3.000000000000
+  vérif x = -13.000000000000 : résidu = 0 (exact, entiers)  ✓
+  vérif x = 3.000000000000 : résidu = 0 (exact, entiers)  ✓
