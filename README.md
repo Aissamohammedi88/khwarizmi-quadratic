@@ -18,7 +18,7 @@
 
 ---
 
-Cette démonstration présente la résolution de l’équation `x² + 10x = 39` selon la méthode d’Al-Khwarizmi par complétion du carré, puis une variante annoncée par le projet comme Q24.40, sans FPU, avec un discriminant exact et des résidus exacts pour cet exemple.
+Cette démonstration présente la résolution de l’équation `x² + 10x = 39` selon la méthode d’Al-Khwarizmi par complétion du carré, puis une variante Q24.40 à arithmétique entière, sans FPU. Le module et son test autonome sont maintenant inclus.
 
 ## Exemple Q24.40
 
@@ -46,17 +46,22 @@ x₁ = (-10 - 8) / 2 = -13
 x₂ = (-10 + 8) / 2 = 3
 ```
 
-Le journal complet fourni pour la sortie Q24.40 est dans [`examples/demo-q2440.txt`](examples/demo-q2440.txt). Le journal initial en double précision est conservé dans [`examples/demo.txt`](examples/demo.txt).
+Le journal Q24.40 est dans [`examples/demo-q2440.txt`](examples/demo-q2440.txt), et la sortie initiale en double précision dans [`examples/demo.txt`](examples/demo.txt).
 
-## Compilation et exécution
+## Module et test
 
-Le code source n’était pas inclus dans les éléments fournis avec cette mise à jour. Une fois `khwarizmi_q2440.f90` ajouté à la racine du dépôt, l’exemple annoncé pourra être compilé et lancé ainsi :
+[`natan_kfs_q24_40_v3.f90`](natan_kfs_q24_40_v3.f90) fournit le type Q24.40, les opérations de base, une racine carrée entière, le solveur spécialisé pour `x² + p·x = q` et une vérification du résidu. [`test_natan_kfs_v3.f90`](test_natan_kfs_v3.f90) vérifie l’exemple `(p,q)=(10,39)`, un argument négatif à la racine carrée et le signalement d’un dépassement dans `from_int`.
+
+Compilez et exécutez le test avec gfortran :
 
 ```bash
-gfortran -std=f2018 -O2 -o khwarizmi_q khwarizmi_q2440.f90
-./khwarizmi_q 1 10 0 0 0 39
+gfortran -std=f2018 -Wall -Wextra -fcheck=all -O0 \
+  -o test_natan_kfs_v3 natan_kfs_q24_40_v3.f90 test_natan_kfs_v3.f90
+./test_natan_kfs_v3
 ```
+
+Le journal de démonstration du programme CLI mentionne `khwarizmi_q2440.f90`, mais ce fichier CLI n’est pas encore inclus; le module et le test ci-dessus sont les sources Fortran présents dans ce dépôt.
 
 ## Portée
 
-Ce dépôt documente actuellement des **sorties fournies**, pas une validation indépendante de tous les cas Q24.40. Il faut encore ajouter les sources, des tests de débordement, des cas fractionnaires, des discriminants négatifs ou non carrés, et des résultats sur plusieurs compilateurs avant de présenter la stabilité comme une propriété générale.
+Les tests inclus couvrent quelques cas ciblés, pas toutes les limites de l’arithmétique Q24.40. Des tests supplémentaires sont nécessaires pour les valeurs fractionnaires, les discriminants négatifs ou non carrés, et les limites de débordement des opérations avant de conclure à une exactitude générale.
